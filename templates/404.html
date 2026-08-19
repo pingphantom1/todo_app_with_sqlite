@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}404 - Page Not Found | Keep App{% endblock %}
+
+{% block content %}
+<style>
+  .error-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e5eafa;
+    padding: 20px;
+  }
+
+  .error-card {
+    background: #ffffff;
+    max-width: 480px;
+    width: 100%;
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(65, 105, 225, 0.08);
+    text-align: center;
+    border: 1px solid rgba(65, 105, 225, 0.15);
+  }
+
+  .error-badge {
+    display: inline-block;
+    background: rgba(65, 105, 225, 0.1);
+    color: royalblue;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+  }
+
+  .error-code {
+    font-size: 5.5rem;
+    font-weight: 800;
+    color: royalblue;
+    line-height: 1;
+    margin: 0 0 10px 0;
+  }
+
+  .error-title {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .error-desc {
+    color: #6c757d;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .error-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .btn-primary-error {
+    background-color: royalblue;
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(65, 105, 225, 0.25);
+  }
+
+  .btn-primary-error:hover {
+    background-color: #2b4ec3;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary-error {
+    background-color: #f1f4fb;
+    color: #2c3e50;
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  .btn-secondary-error:hover {
+    background-color: #e2e8f7;
+  }
+</style>
+
+<div class="error-wrapper">
+  <div class="error-card">
+    <span class="error-badge">404 Error</span>
+    <h1 class="error-code">404</h1>
+    <h2 class="error-title">Task or Page Not Found</h2>
+    <p class="error-desc">
+      Looks like this note got checked off early or moved somewhere else. 
+      Let's get you back on track!
+    </p>
+
+    <div class="error-actions">
+      <a href="/dashboard" class="btn-primary-error">Go to Dashboard</a>
+      <a href="/" class="btn-secondary-error">Home Page</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

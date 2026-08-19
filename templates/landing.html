@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+  </head>
+  <body>
+    {% extends 'base.html' %} {% block title %}Welcome - Keep App{% endblock %}
+    {% block content %}
+    <!-- Display a welcome banner -->
+    {% include 'components/banner.html' %}
+
+    <!-- Display pricing options container -->
+    {% include 'components/payment_plan.html' %}
+
+    <!-- Display question accordion dropdown grid block -->
+    {% include 'components/faq.html' %}
+
+    <!-- Drop your reusable contact form component right here -->
+    {% include 'components/contact_form.html' %} {% endblock %}
+  </body>
+</html>

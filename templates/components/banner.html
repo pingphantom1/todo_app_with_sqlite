@@ -1,0 +1,93 @@
+<style>
+  .banner-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #ffffff; /* Clean white background to contrast with header/footer */
+    padding: 40px 5%;
+    margin: 0 auto;
+    max-width: 1200px;
+    gap: 30px;
+  }
+
+  .banner-text-side {
+    flex: 1;
+    max-width: 600px;
+  }
+
+  .banner-title {
+    font-size: 2.8rem;
+    color: black;
+    margin: 0 0 15px 0;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .banner-title span {
+    color: #4169e1; /* Your dominant Royalblue */
+  }
+
+  .banner-subtitle {
+    font-size: 1.2rem;
+    color: #555555; /* Soft dark grey for readable text */
+    line-height: 1.6;
+    margin: 0 0 25px 0;
+  }
+
+  .banner-image-side {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 500px;
+  }
+
+  .banner-image-side img {
+    width: 100%;
+    height: auto;
+    max-height: 350px;
+    object-fit: contain;
+  }
+
+  /* RESPONSIVE DESIGN: Stacks items beautifully on smaller screens */
+  @media (max-width: 768px) {
+    .banner-container {
+      flex-direction: column-reverse; /* Puts text on top, image below on mobile */
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .banner-title {
+      font-size: 2.2rem;
+    }
+
+    .banner-subtitle {
+      font-size: 1.1rem;
+    }
+
+    .banner-image-side {
+      max-width: 300px;
+      margin-bottom: 20px;
+    }
+  }
+</style>
+
+<div class="banner-container">
+  <!-- Left Side: Text Content -->
+  <div class="banner-text-side">
+    <h1 class="banner-title">Welcome to <span>Keep</span></h1>
+    <p class="banner-subtitle">
+      A secure space to store your thoughts, micro-notes, and daily todo items.
+    </p>
+  </div>
+
+  <!-- Right Side: AI Work/Todo Illustration -->
+  <div class="banner-image-side">
+    <!-- Using a beautifully designed open-source vectors illustration fitting your description -->
+    <!-- Using Flask's url_for to point cleanly to your new local SVG file -->
+    <img
+      src="{{ url_for('static', filename='images/todo_illustration.svg') }}"
+      alt="Keep Todo List Illustration"
+    />
+  </div>
+</div>

@@ -1,0 +1,29 @@
+# 1. Virtual Environments (NEVER commit these)
+.venv/
+venv/
+env/
+
+# 2. Python Bytecode/Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 3. Environment Variables (Critical for Security)
+.env
+.flaskenv
+
+# 4. Flask/Local Data
+# Flask 'instance' folder often contains local SQLite DBs or configs
+instance/
+*.sqlite3
+
+# 5. IDE / Editor Junk
+.vscode/
+.idea/
+.DS_Store
+
+# 6. User data collected
+users_data.json
+contact_messages.json
+all_todos.json
+features_and_corrections.txt

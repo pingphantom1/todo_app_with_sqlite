@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}500 - Server Error | Keep App{% endblock %}
+
+{% block content %}
+<style>
+  .error-wrapper {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #e5eafa;
+    padding: 20px;
+  }
+
+  .error-card {
+    background: #ffffff;
+    max-width: 480px;
+    width: 100%;
+    padding: 40px 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(220, 53, 69, 0.08);
+    text-align: center;
+    border: 1px solid rgba(220, 53, 69, 0.15);
+  }
+
+  .error-badge-500 {
+    display: inline-block;
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+  }
+
+  .error-code-500 {
+    font-size: 5.5rem;
+    font-weight: 800;
+    color: #dc3545;
+    line-height: 1;
+    margin: 0 0 10px 0;
+  }
+
+  .error-title {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .error-desc {
+    color: #6c757d;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  .error-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .btn-primary-error {
+    background-color: royalblue;
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(65, 105, 225, 0.25);
+  }
+
+  .btn-primary-error:hover {
+    background-color: #2b4ec3;
+    transform: translateY(-2px);
+  }
+</style>
+
+<div class="error-wrapper">
+  <div class="error-card">
+    <span class="error-badge-500">System Error</span>
+    <h1 class="error-code-500">500</h1>
+    <h2 class="error-title">Something Went Wrong</h2>
+    <p class="error-desc">
+      Our servers hit a temporary snag while loading your items. 
+      Don't worry—your saved task data is secure in your storage!
+    </p>
+
+    <div class="error-actions">
+      <a href="/dashboard" class="btn-primary-error">Reload Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

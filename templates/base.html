@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Keep App{% endblock %}</title>
+    <!-- Linking your CSS from the static folder -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <!-- Header & Navigation Responsive Styles -->
+    <style>
+      .site-header {
+        background-color: royalblue;
+        color: white;
+        padding: 15px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-sizing: border-box;
+        position: relative; /* Crucial for absolute positioning of the mobile dropdown */
+        z-index: 1000;
+      }
+
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .header-nav-link {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        transition: opacity 0.2s;
+      }
+
+      .header-nav-link:hover {
+        opacity: 0.8;
+      }
+
+      /* ====== HAMBURGER BUTTON (Hidden by default on desktop) ====== */
+      .menu-toggle {
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 24px;
+        height: 18px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .menu-toggle span {
+        width: 100%;
+        height: 3px;
+        background-color: white;
+        border-radius: 3px;
+        transition: all 0.3s ease;
+      }
+
+      /* ====== RESPONSIVE MOBILE MEDIA QUERY ====== */
+      @media (max-width: 650px) {
+        .menu-toggle {
+          display: flex; /* Show hamburger icon on mobile */
+        }
+
+        .header-nav {
+          display: none; /* Hide default navigation links */
+          flex-direction: column;
+          position: absolute;
+          top: 100%; /* Position it directly below the header */
+          left: 0;
+          width: 100%;
+          background-color: royalblue;
+          padding: 15px 0;
+          gap: 15px;
+          text-align: center;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Show menu on hover of header, OR when JS adds the 'active' class */
+        .site-header:hover .header-nav,
+        .header-nav.active {
+          display: flex;
+        }
+
+        /* Animated transition effect for the hamburger bars when active */
+        .menu-toggle.active span:nth-child(1) {
+          transform: translateY(7.5px) rotate(45deg);
+        }
+        .menu-toggle.active span:nth-child(2) {
+          opacity: 0;
+        }
+        .menu-toggle.active span:nth-child(3) {
+          transform: translateY(-7.5px) rotate(-45deg);
+        }
+      }
+
+      /* The default styling for header links is white */
+      .header-nav-link {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        transition:
+          opacity 0.2s,
+          color 0.2s;
+      }
+
+      /* Hover state */
+      .header-nav-link:hover {
+        opacity: 0.8;
+      }
+
+      /* ====== DYNAMIC ACTIVE HIGHLIGHT COLOR ====== */
+      /* This style will apply ONLY to the page you are currently viewing */
+      .header-nav-link.active {
+        color: #a3d1ff !important; /* Soft, beautiful active color over royalblue background */
+        border-bottom: 2px solid #a3d1ff; /* Adds an optional clean underline under the active tab */
+        padding-bottom: 4px;
+        opacity: 1;
+      }
+
+      /* ====== FLOATING FLASH MESSAGES ====== */
+      .flash-messages-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 2000;
+        max-width: 350px;
+        width: calc(100% - 40px);
+        pointer-events: none; /* Prevents container from blocking page interactions underneath */
+      }
+
+      .flash-message {
+        pointer-events: auto; /* Allows clicking interactions on individual messages */
+        padding: 12px 20px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        font-weight: bold;
+        border: 1px solid;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+    </style>
+  </head>
+  <body
+    style="
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    "
+  >
+    <!-- RESPONSIVE HEADER COMPONENT -->
+    <header class="site-header">
+      <div class="logo" style="font-weight: bold; font-size: 1.2rem">
+        📝 Keep App
+      </div>
+
+      <!-- Interactive Hamburger Trigger -->
+      <button
+        class="menu-toggle"
+        id="mobile-menu-btn"
+        aria-label="Toggle navigation"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="header-nav" id="header-nav">
+        <!-- Home Link -->
+        <a
+          href="/"
+          class="header-nav-link {% if request.path == '/' %}active{% endif %}"
+          >Home</a
+        >
+
+        {% if session.get('username') %}
+        <!-- Dashboard Link -->
+        <a
+          href="/dashboard"
+          class="header-nav-link {% if request.path == '/dashboard' %}active{% endif %}"
+          >Dashboard</a
+        >
+
+        <!-- Logout Link -->
+        <a
+          href="/logout"
+          class="header-nav-link {% if request.path == '/logout' %}active{% endif %}"
+          style="font-weight: bold"
+        >
+          Logout ({{ session['username'] }})
+        </a>
+        {% else %}
+        <!-- Login Link -->
+        <a
+          href="/login"
+          class="header-nav-link {% if request.path == '/login' %}active{% endif %}"
+          >Login</a
+        >
+
+        <!-- Register Link -->
+        <a
+          href="/register"
+          class="header-nav-link {% if request.path == '/register' %}active{% endif %}"
+          style="font-weight: bold"
+          >Register</a
+        >
+        {% endif %}
+
+        <!-- Contact Link -->
+        <a
+          href="/contact"
+          class="header-nav-link {% if request.path == '/contact' %}active{% endif %}"
+          >Contact</a
+        >
+      </nav>
+    </header>
+
+    <!-- ====== FLOATING FLASH MESSAGES CONTAINER ====== -->
+    {% with messages = get_flashed_messages(with_categories=true) %} {% if
+    messages %}
+    <div class="flash-messages-container">
+      {% for category, message in messages %}
+      <div
+        class="flash-message alert-{{ category }}"
+        style="
+                background-color: {{ '#f8d7da' if category == 'error' else '#d4edda' }};
+                color: {{ '#721c24' if category == 'error' else '#155724' }};
+                border-color: {{ '#f5c6cb' if category == 'error' else '#c3e6cb' }};
+              "
+      >
+        {{ "❌" if category == 'error' else "✅" }} {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %} {% endwith %}
+
+    <!-- MAIN CONTENT AREA -->
+    <main style="flex: 1">
+      {% block content %}
+      <!-- Specific page content will inject here -->
+      {% endblock %}
+    </main>
+
+    <!-- FOOTER COMPONENT -->
+    <footer
+      style="
+        background-color: royalblue;
+        color: #ffffff;
+        text-align: center;
+        padding: 15px;
+        font-size: 0.9rem;
+        margin-top: auto;
+        opacity: 0.8;
+      "
+    >
+      <p>
+        &copy; 2026 Keep App. Built with Flask & Jinja. All rights reserved.
+      </p>
+    </footer>
+
+    <!-- Linking your JS from the static folder -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+      // Wait for the webpage to fully load
+      document.addEventListener("DOMContentLoaded", function () {
+        // --- 🍔 HAMBURGER MENU INTERACTION ---
+        const menuBtn = document.getElementById("mobile-menu-btn");
+        const navMenu = document.getElementById("header-nav");
+
+        menuBtn.addEventListener("click", function () {
+          // Toggle the display class on the navbar container
+          navMenu.classList.toggle("active");
+          // Animate the hamburger icon into an "X" shape
+          menuBtn.classList.toggle("active");
+        });
+
+        // --- ⏱️ FLASH MESSAGE FADE-OUT ---
+        const flashMessages = document.querySelectorAll(".flash-message");
+        flashMessages.forEach(function (message) {
+          setTimeout(function () {
+            message.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+            message.style.opacity = "0";
+            message.style.transform = "translateY(-10px)";
+            setTimeout(function () {
+              message.remove();
+            }, 500);
+          }, 4000);
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,305 @@
+{% extends 'base.html' %} {% block content %}
+<style>
+  .dashboard-container {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 15px;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  /* 1. Header / Greeting Banner */
+  .welcome-banner {
+    background-color: #e5eafa; /* Your brand contrast background */
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .welcome-banner h2 {
+    margin: 0;
+    color: #111;
+    font-size: 1.8rem;
+  }
+  .welcome-banner h2 span {
+    color: #4169e1; /* Royalblue */
+  }
+  .welcome-banner p {
+    margin: 5px 0 0 0;
+    color: #555;
+  }
+  .stat-badge {
+    background-color: #4169e1;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+
+  /* 2. Main Dashboard Grid */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  @media (min-width: 768px) {
+    .dashboard-grid {
+      grid-template-columns: 320px 1fr; /* Form on left, tasks on right */
+    }
+  }
+
+  /* Left Column: Task Creator Card */
+  .task-creator-card {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 20px;
+    height: fit-content;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+  }
+  .task-creator-card h3 {
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 15px;
+  }
+  .form-group {
+    margin-bottom: 15px;
+  }
+  .form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #555;
+  }
+  .input-field {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+  }
+  .input-field:focus {
+    border-color: #4169e1;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(65, 105, 225, 0.15);
+  }
+  .add-task-btn {
+    width: 100%;
+    background-color: #4169e1;
+    color: white;
+    border: none;
+    padding: 11px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .add-task-btn:hover {
+    background-color: #2a52be;
+  }
+
+  /* Right Column: Active Task List */
+  .task-list-container {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+  }
+  .task-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e5eafa;
+    padding-bottom: 10px;
+  }
+  .task-list-header h3 {
+    margin: 0;
+    color: #333;
+  }
+  .task-items-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Individual Task Cards */
+  .task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background-color: #ffffff;
+    border: 1px solid #eee;
+    border-left: 4px solid #4169e1; /* Bold Royalblue marker strip */
+    border-radius: 6px;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  .task-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  }
+  .task-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  /* Elegant Checkbox Styling */
+  .task-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #4169e1;
+    cursor: pointer;
+  }
+  .task-text {
+    color: black;
+    font-size: 1rem;
+  }
+
+  /* When task is completed */
+  .task-item.completed {
+    border-left-color: grey;
+    opacity: 0.6;
+  }
+  .task-item.completed .task-text {
+    text-decoration: line-through;
+    color: grey;
+  }
+
+  /* Delete Button Styling */
+  .delete-task-btn {
+    background: none;
+    border: none;
+    color: grey;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0 5px;
+    transition: color 0.2s;
+  }
+  .delete-task-btn:hover {
+    color: #ff5f56; /* Soft Red warning */
+  }
+</style>
+
+<div class="dashboard-container">
+  <!-- 1. Top Section Banner -->
+  <div class="welcome-banner">
+    <div>
+      <h2>
+        Welcome back, <span>{{ session.get('username', 'Developer') }}</span>!
+      </h2>
+      <p>Here is your schedule overview for today.</p>
+    </div>
+    <div class="stat-badge">{{ pending_tasks }} Tasks Pending</div>
+  </div>
+
+  <!-- 2. Main Work Grid -->
+  <div class="dashboard-grid">
+    <!-- Left Column: Add Task Widget -->
+    <aside class="task-creator-card">
+      <h3>New Task</h3>
+      <form action="/add_task" method="POST">
+        <div class="form-group">
+          <label for="task_title">What needs to be done?</label>
+          <input
+            type="text"
+            id="task_title"
+            name="title"
+            class="input-field"
+            placeholder="e.g., Buy groceries..."
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="task_category">Category</label>
+          <select id="task_category" name="category" class="input-field">
+            <option value="Personal">Personal</option>
+            <option value="Work">Work</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
+        <button type="submit" class="add-task-btn">Add Task</button>
+      </form>
+    </aside>
+
+    <!-- Right Column: List View Grid -->
+    <main class="task-list-container">
+      <div class="task-list-header">
+        <h3>My Space</h3>
+        <span style="font-size: 0.85rem; color: grey">Status</span>
+      </div>
+
+      <div class="task-items-wrapper">
+        <!-- Task Rows: Active -->
+
+        <!-- dict.items() gives us both the task_id (key) and task_data (value dictionary) -->
+        {% for task_id, task_data in all_todos.items() %}
+        <div class="task-item {% if task_data.completed %}completed{% endif %}">
+          <div class="task-content">
+            <input
+              type="checkbox"
+              class="task-checkbox"
+              disabled
+              {%
+              if
+              task_data.completed
+              %}checked{%
+              endif
+              %}
+            />
+
+            <!-- Display the task name -->
+            <span
+              class="task-text"
+              style="{{ 'text-decoration: line-through; color: gray;' if task_data.completed else '' }}"
+              >{{ task_data.task }}</span
+            >
+            <span style="font-size: 0.8rem; color: #888"
+              >({{ task_data.category }})</span
+            >
+          </div>
+
+          <form
+            action="{{ url_for('delete_task', task_id=task_id)}}"
+            method="POST"
+            style="margin: 0"
+          >
+            <button class="delete-task-btn" title="Delete Task" type="submit">
+              🗑
+            </button>
+          </form>
+
+          <form
+            action="{{ url_for('toggle_task_completion', task_id=task_id) }}"
+            method="POST"
+            style="display: inline"
+          >
+            {% if not task_data.completed %}
+            <button type="submit" style="margin: 0 10px">Finish</button>
+            {% else %}
+            <button type="submit" style="margin: 0 10px">Undo Finish</button>
+            {% endif %}
+          </form>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: #888; padding: 20px">
+          No tasks left! Rest up. 🎉
+        </p>
+        {% endfor %}
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

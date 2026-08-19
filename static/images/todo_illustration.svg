@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="100%" height="100%">
+  <!-- Background Decorative Shape -->
+  <circle cx="360" cy="200" r="140" fill="#e5eafa" />
+  <path d="M 120 280 C 160 340, 240 340, 280 280" stroke="#4169e1" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 15" fill="none" opacity="0.3" />
+
+  <!-- Workspace / Big Screen Window -->
+  <rect x="60" y="80" width="280" height="200" rx="12" fill="#ffffff" stroke="#333333" stroke-width="4" />
+  <!-- Screen Header Window Buttons -->
+  <rect x="60" y="80" width="280" height="30" rx="12" fill="#f0f0f0" />
+  <circle cx="80" cy="95" r="5" fill="#ff5f56" />
+  <circle cx="95" cy="95" r="5" fill="#ffbd2e" />
+  <circle cx="110" cy="95" r="5" fill="#27c93f" />
+
+  <!-- Screen Content: TODO LIST ITEMS -->
+  <!-- Item 1: Completed (Royalblue Check) -->
+  <rect x="90" y="135" width="16" height="16" rx="4" fill="#4169e1" />
+  <path d="M 94 143 L 97 146 L 102 140" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <line x1="120" y1="143" x2="220" y2="143" stroke="#888888" stroke-width="4" stroke-linecap="round" stroke-dasharray="0" opacity="0.5" />
+  <line x1="120" y1="143" x2="220" y2="143" stroke="#888888" stroke-width="1" />
+
+  <!-- Item 2: Pending (Grey Empty Box) -->
+  <rect x="90" y="170" width="16" height="16" rx="4" fill="none" stroke="#888888" stroke-width="2" />
+  <line x1="120" y1="178" x2="260" y2="178" stroke="#333333" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Item 3: Completed (Royalblue Check) -->
+  <rect x="90" y="205" width="16" height="16" rx="4" fill="#4169e1" />
+  <path d="M 94 213 L 97 216 L 102 210" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <line x1="120" y1="213" x2="200" y2="213" stroke="#888888" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+
+  <!-- Item 4: Pending (Grey Empty Box) -->
+  <rect x="90" y="240" width="16" height="16" rx="4" fill="none" stroke="#888888" stroke-width="2" />
+  <line x1="120" y1="248" x2="240" y2="248" stroke="#333333" stroke-width="4" stroke-linecap="round" />
+
+  <!-- The Person / AI Illustrator Character -->
+  <!-- Desk/Arm Base -->
+  <path d="M 320 400 L 320 330 C 320 290, 360 260, 400 260 C 440 260, 480 290, 480 330 L 480 400 Z" fill="#333333" />
+  <!-- Neck -->
+  <rect x="385" y="220" width="30" height="40" fill="#e5eafa" rx="5" />
+  <!-- Head -->
+  <circle cx="400" cy="180" r="45" fill="#333333" />
+  <!-- Face/Skin layer peering forward -->
+  <path d="M 365 180 A 35 35 0 0 0 420 210 L 420 160 Z" fill="#e5eafa" opacity="0.15" />
+  <!-- Hair / Styled details -->
+  <circle cx="400" cy="155" r="25" fill="#4169e1" />
+  
+  <!-- Person's Arm reaching out to check a task -->
+  <path d="M 340 310 C 270 290, 240 230, 210 185 C 205 175, 215 165, 225 175 C 245 200, 270 240, 325 275" fill="none" stroke="#333333" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Glowing Interactive Spark pointing to the checkmark -->
+  <path d="M 200 160 L 195 150 M 210 155 L 215 145 M 195 170 L 185 172" stroke="#4169e1" stroke-width="3" stroke-linecap="round" />
+</svg>

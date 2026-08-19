@@ -1,0 +1,152 @@
+<style>
+  .pricing-container {
+    background-color: #e5eafa; /* High contrast background */
+    padding: 50px 20px;
+    text-align: center;
+    border-radius: 8px;
+    margin: 30px auto;
+    max-width: 1000px;
+  }
+  .pricing-header h2 {
+    color: #4169e1; /* Royalblue */
+    margin-bottom: 10px;
+  }
+  .pricing-header p {
+    color: #333;
+    margin-bottom: 40px;
+  }
+  .pricing-grid {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .pricing-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 30px 20px;
+    width: 260px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  /* Make the Pro plan stand out */
+  .pricing-card.featured {
+    border: 2px solid #4169e1;
+    transform: scale(1.05);
+  }
+  .badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #4169e1;
+    color: white;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .plan-name {
+    font-size: 1.4rem;
+    color: #333;
+    margin: 0;
+  }
+  .plan-price {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #4169e1;
+    margin: 15px 0;
+  }
+  .plan-price span {
+    font-size: 1rem;
+    color: grey;
+  }
+  .feature-list {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+    margin-bottom: 30px;
+  }
+  .feature-list li {
+    color: black; /* Clear text */
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
+  .pricing-btn {
+    background-color: white;
+    color: #4169e1;
+    border: 2px solid #4169e1;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .pricing-btn.featured-btn {
+    background-color: #4169e1;
+    color: white;
+  }
+  .pricing-btn:hover {
+    background-color: #4169e1;
+    color: white;
+    box-shadow: 0 4px 10px rgba(65, 105, 225, 0.3);
+  }
+</style>
+
+<div class="pricing-container">
+  <div class="pricing-header">
+    <h2>Choose Your Plan</h2>
+    <p>Unlock the perfect amount of organization for your workflow.</p>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- FREE PLAN -->
+    <div class="pricing-card">
+      <div>
+        <h3 class="plan-name">Free</h3>
+        <div class="plan-price">$0<span>/mo</span></div>
+        <ul class="feature-list">
+          <li>✓ Up to 10 active tasks</li>
+          <li>✓ Standard text editor</li>
+          <li>✓ 1 device sync</li>
+        </ul>
+      </div>
+      <button class="pricing-btn">Get Started</button>
+    </div>
+
+    <!-- PRO PLAN (FEATURED) -->
+    <div class="pricing-card featured">
+      <div class="badge">POPULAR</div>
+      <div>
+        <h3 class="plan-name">Pro</h3>
+        <div class="plan-price">$9<span>/mo</span></div>
+        <ul class="feature-list">
+          <li>✓ Unlimited active tasks</li>
+          <li>✓ Advanced text formatting</li>
+          <li>✓ Sync across all devices</li>
+          <li>✓ Priority support</li>
+        </ul>
+      </div>
+      <button class="pricing-btn featured-btn">Go Pro</button>
+    </div>
+
+    <!-- MAX PLAN -->
+    <div class="pricing-card">
+      <div>
+        <h3 class="plan-name">Max</h3>
+        <div class="plan-price">$19<span>/mo</span></div>
+        <ul class="feature-list">
+          <li>✓ Everything in Pro</li>
+          <li>✓ Team collaboration spaces</li>
+          <li>✓ 10GB cloud attachments</li>
+          <li>✓ Automated weekly backups</li>
+        </ul>
+      </div>
+      <button class="pricing-btn">Go Max</button>
+    </div>
+  </div>
+</div>
