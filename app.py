@@ -1,83 +1,137 @@
 import os
-import pymysql
-import pymysql.cursors
+import sqlite3
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, session, url_for, flash
 from dotenv import load_dotenv
 from werkzeug.security import generate_password_hash, check_password_hash
 
-
-# Load the variables from the .env file into the system environment
+# Load environment variables from .env file
 load_dotenv()
 
+app = Flask(__name__)
 
+# Secret Key
+app.secret_key = os.getenv('FLASK_SECRET_KEY', '2449da165dc9fcc6d2bccd7536ee0614')
+
+# Database File Path
+DB_PATH = os.path.join(os.path.dirname(__file__), 'app.db')
+
+
+# Database Connection Helper Function
 def get_db_connection():
-    return pymysql.connect(
-        host=os.getenv('MYSQL_HOST', 'localhost'),
-        user=os.getenv('MYSQL_USER', 'admin'),
-        password=os.getenv('MYSQL_PASSWORD'),
-        database=os.getenv('MYSQL_DB', 'todo_app'),
-        cursorclass=pymysql.cursors.DictCursor # Returns rows as dictionaries
-    )
+    """Establishes and returns a connection to the local SQLite database."""
+    conn = sqlite3.connect(DB_PATH)
+    # Enable accessing column values by column name (row['username'])
+    conn.row_factory = sqlite3.Row
+    # Enable foreign key constraints in SQLite
+    conn.execute("PRAGMA foreign_keys = ON;")
+    return conn
 
 
+def init_db():
+    """Creates SQLite database tables if they do not exist."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    # Create users table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            firstname TEXT NOT NULL,
+            lastname TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            username TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL
+        );
+    """)
+    
+    # Create todos table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS todos (
+            id INTEGER PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            task TEXT NOT NULL,
+            category TEXT DEFAULT 'Personal',
+            completed INTEGER DEFAULT 0,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+    """)
+    
+    # Create messages table
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL,
+            message TEXT NOT NULL,
+            message_date TEXT NOT NULL
+        );
+    """)
+    
+    conn.commit()
+    conn.close()
+
+
+# Initialize database tables upon application startup
+init_db()
+
+
+# Helper Functions
 def get_user_todos():
-    """Helper to get ONLY the current logged-in user's tasks from DB."""
+    """Helper to get ONLY the current logged-in user's tasks from the database."""
     user_id = session.get("user_id")
     if not user_id:
         return {}
     
     conn = get_db_connection()
     cursor = conn.cursor()
-
-    cursor.execute("SELECT id, task, category, completed FROM todos WHERE user_id = %s", (user_id,))
+    
+    cursor.execute("SELECT id, task, category, completed FROM todos WHERE user_id = ?", (user_id,))
     rows = cursor.fetchall()
-
-    cursor.close()
+    
     conn.close()
-
-    # Format into a dictionary keyed by task id so existing jinja templates work seamlessly
+    
+    # Format into a dictionary keyed by task ID for existing Jinja templates
     todos_dict = {}
     for row in rows:
         todos_dict[str(row["id"])] = {
             "task": row["task"],
             "category": row["category"],
-            "completed": bool(row["completed"]) # Convert 0/1 to False/True
+            "completed": bool(row["completed"])  # Convert 0/1 to True/False
         }
     return todos_dict
-        
+
+
 def get_number_of_pending_tasks():
-    """Get the count of uncompleted tasks directly using SQL COUNT()."""
+    """Get the count of uncompleted tasks using SQL COUNT()."""
     user_id = session.get("user_id")
     if not user_id:
         return 0
-
+        
     conn = get_db_connection()
     cursor = conn.cursor()
-
-    cursor.execute("SELECT COUNT(*) AS pending_count FROM todos WHERE user_id = %s AND completed = 0", (user_id,))
-    result = cursor.fetchone()
-
-    cursor.close()
-    conn.close()
-
-    return result["pending_count"] if result else 0
-            
     
-app = Flask(__name__)
+    cursor.execute("SELECT COUNT(*) AS pending_count FROM todos WHERE user_id = ? AND completed = 0", (user_id,))
+    result = cursor.fetchone()
+    
+    conn.close()
+    
+    return result["pending_count"] if result else 0
 
-# Grab the key. If it can't find it, use a fallback string so the app doesn't crash locally
-app.secret_key = os.getenv('FLASK_SECRET_KEY', '2449da165dc9fcc6d2bccd7536ee0614')
+
+# Routes
 
 @app.route("/")
 def landing():
     return render_template("landing.html")
 
+
 @app.route("/register")
 def register_page():
     return render_template("register.html")
 
-@app.route("/register_user", methods = ["POST"])
+
+@app.route("/register_user", methods=["POST"])
 def register_user():
     firstname = request.form.get("firstname")
     lastname = request.form.get("lastname")
@@ -86,66 +140,58 @@ def register_user():
     password = request.form.get("password")
     confirm_password = request.form.get("confirm_password")
     
-    
-    if password != confirm_password: # Check if passwords entered match
+    if password != confirm_password:
         flash("Passwords do not match!", "error")
         return redirect(url_for("register_page"))
+        
+    hashed_password = generate_password_hash(password)
     
-    hashed_password = generate_password_hash(confirm_password) # Hash password if they match
-
-    # Connect too the database
     conn = get_db_connection()
     cursor = conn.cursor()
-
-    # Check if username already exists in database
-    cursor.execute("SELECT id FROM users WHERE username = %s", (username,))
-    existing_user=cursor.fetchone()
-
+    
+    # Check if username already exists
+    cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+    existing_user = cursor.fetchone()
+    
     if existing_user:
-        cursor.close()
         conn.close()
         flash("Username already exists!", "error")
         return redirect(url_for("login"))
-
-    # Insert new user into the database if user doesn't already exist
+    
+    # Insert new user record
     sql = """
         INSERT INTO users (firstname, lastname, email, username, password)
-        VALUES (%s, %s, %s, %s, %s)
+        VALUES (?, ?, ?, ?, ?)
     """
-    cursor.execute(sql, (firstname, lastname, email, username, hashed_password)) # Execute sql code with the values of the variables inserted into the sql values and into the table
-    conn.commit() # Save changes to the database
-
-    cursor.close()
+    cursor.execute(sql, (firstname, lastname, email, username, hashed_password))
+    conn.commit()
     conn.close()
-
+    
     flash("Account created successfully! Please log in.", "success")
     return redirect(url_for("login"))
-        
-        
-    
-    
+
+
 @app.route("/login")
 def login():
     return render_template("login.html")
+
 
 @app.route("/user_login", methods=["POST"])
 def user_login():
     username = request.form.get("username")
     password = request.form.get("password")
-
+    
     conn = get_db_connection()
     cursor = conn.cursor()
-
+    
     # Fetch user details by username
-    cursor.execute("SELECT id, username, password FROM users WHERE username = %s", (username,))
+    cursor.execute("SELECT id, username, password FROM users WHERE username = ?", (username,))
     user = cursor.fetchone()
-
-    cursor.close()
     conn.close()
 
     if user and check_password_hash(user["password"], password):
         session["username"] = user["username"]
-        session["user_id"] = user["id"] # Save login users credentials to sessions for linking tasks later
+        session["user_id"] = user["id"]  # Saved for linking tasks in queries
         flash("Login Successful", "success")
         return redirect(url_for("dashboard"))
     else:
@@ -171,23 +217,19 @@ def contact_form_submit():
     email = request.form.get("email")
     message = request.form.get("message")
     message_date = datetime.today().strftime("%Y-%m-%d")
-
-
+    
     conn = get_db_connection()
     cursor = conn.cursor()
-
+    
     sql = """
         INSERT INTO messages (name, email, message, message_date)
-        VALUES (%s, %s, %s, %s)
+        VALUES (?, ?, ?, ?)
     """
-
     cursor.execute(sql, (name, email, message, message_date))
     conn.commit()
-
-    cursor.close()
     conn.close()
-
-    flash("Messages Submitted Successfully", "success")
+    
+    flash("Message Submitted Successfully", "success")
     return redirect(url_for("contact"))
 
 
@@ -198,27 +240,22 @@ def add_task():
         flash("You must be logged in to add tasks!", "error")
         return redirect(url_for("login"))
     
-    
     task_name = request.form.get("title")
     task_category = request.form.get("category", "Personal")
     
-    # 3. Generate a unique task ID (using timestamps or finding the max key + 1)
-    # This avoids global conflicts and keeps task IDs localized to the user
     import time
-    new_task_id = int(time.time() * 1000) # e.g., "1719876543210" Generates BIGINT timestamp ID
-
+    new_task_id = int(time.time() * 1000)  # Generates BIGINT timestamp ID
+    
     conn = get_db_connection()
     cursor = conn.cursor()
-
-    sql = "INSERT INTO todos (id, user_id, task, category, completed) VALUES (%s, %s, %s, %s, %s)"
+    
+    sql = "INSERT INTO todos (id, user_id, task, category, completed) VALUES (?, ?, ?, ?, ?)"
     cursor.execute(sql, (new_task_id, user_id, task_name, task_category, 0))
     conn.commit()
-
-    cursor.close()
     conn.close()
     
-    flash("Task added Successfully", "success")
-    return redirect(url_for('dashboard'))
+    flash("Task added successfully", "success")
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/toggle_task_completion/<task_id>", methods=["POST"])
@@ -230,16 +267,15 @@ def toggle_task_completion(task_id):
     
     conn = get_db_connection()
     cursor = conn.cursor()
-
+    
     # Toggle completed state using SQL NOT operator (0 becomes 1, 1 becomes 0)
-    sql = "UPDATE todos SET completed = NOT completed WHERE id = %s AND user_id = %s"
+    sql = "UPDATE todos SET completed = NOT completed WHERE id = ? AND user_id = ?"
     cursor.execute(sql, (task_id, user_id))
     conn.commit()
-    
-    cursor.close()
     conn.close()
     
     return redirect(url_for("dashboard"))
+
 
 @app.route("/delete_task/<task_id>", methods=["POST"])
 def delete_task(task_id):
@@ -251,42 +287,36 @@ def delete_task(task_id):
     conn = get_db_connection()
     cursor = conn.cursor()
     
-    sql = "DELETE FROM todos WHERE id = %s AND user_id = %s"
+    sql = "DELETE FROM todos WHERE id = ? AND user_id = ?"
     cursor.execute(sql, (task_id, user_id))
     conn.commit()
-    
-    cursor.close()
     conn.close()
     
     flash("Task deleted successfully", "success")
     return redirect(url_for("dashboard"))
-    
-    
+
+
 @app.route("/dashboard")
 def dashboard():
     username = session.get("username")
     if not username:
         flash("Please log in first.", "error")
+        return redirect(url_for("login"))
         
-    # Load todos for this specific user
     my_todos = get_user_todos()
-    
-    # Get number of uncompleted tasks
     pending_tasks = get_number_of_pending_tasks()
     
-    # 2. Render the template and explicitly hand 'all_todos' to Jinja
     return render_template("dashboard.html", all_todos=my_todos, pending_tasks=pending_tasks)
 
 
-# Custom error pages
-# Invalid URL
+# Custom Error Handlers
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template("404.html"), 404
 
-# Internal server error
+
 @app.errorhandler(500)
-def page_not_found(e):
+def internal_server_error(e):
     return render_template("500.html"), 500
 
 

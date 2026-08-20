@@ -16,6 +16,7 @@ __pycache__/
 # Flask 'instance' folder often contains local SQLite DBs or configs
 instance/
 *.sqlite3
+*.db
 
 # 5. IDE / Editor Junk
 .vscode/
