@@ -49,6 +49,45 @@
     object-fit: contain;
   }
 
+  .get_started {
+    display: inline-flex;
+    gap: 1em;
+  }
+
+  .free_signup {
+    background-color: #4169e1;
+    color: white;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .free_signup:hover {
+    background-color: white;
+    color: #4169e1;
+    box-shadow: 0 4px 10px rgba(65, 105, 225, 0.3);
+  }
+
+  .login {
+    background-color: white;
+    color: #4169e1;
+    border: 2px solid #4169e1;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .login:hover {
+    background-color: #4169e1;
+    color: white;
+    box-shadow: 0 4px 10px rgba(65, 105, 225, 0.3);
+  }
+
   /* RESPONSIVE DESIGN: Stacks items beautifully on smaller screens */
   @media (max-width: 768px) {
     .banner-container {
@@ -79,6 +118,16 @@
     <p class="banner-subtitle">
       A secure space to store your thoughts, micro-notes, and daily todo items.
     </p>
+
+    <div class="get_started">
+      <form action="/register">
+        <button class="free_signup" type="submit">Free SignUp</button>
+      </form>
+
+      <form action="/login">
+        <button class="login" type="submit">Login</button>
+      </form>
+    </div>
   </div>
 
   <!-- Right Side: AI Work/Todo Illustration -->
